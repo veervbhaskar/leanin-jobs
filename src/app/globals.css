@@ -1,26 +1,124 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ */
+/* Design tokens — a warm, editorial palette. Deep plum + berry with   */
+/* coral/amber accents on cream. Intentionally distinct from Lean In's */
+/* current red brand (the brief invites a fresh visual language).      */
+/* ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --cream: #fbf6ef;
+  --surface: #ffffff;
+  --sunken: #f4ece1;
+  --ink: #2a1e2a;
+  --body: #4a3d48;
+  --muted: #8a7a86;
+  --line: #ece2d6;
+  --line-strong: #e0d3c3;
+
+  --plum: #7a2e52;
+  --plum-dark: #611f41;
+  --berry: #b23a6f;
+  --coral: #ff6f5b;
+  --amber: #f2a541;
+  --forest: #2e7d5b;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-cream: var(--cream);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+
+  --color-plum: var(--plum);
+  --color-plum-dark: var(--plum-dark);
+  --color-berry: var(--berry);
+  --color-coral: var(--coral);
+  --color-amber: var(--amber);
+  --color-forest: var(--forest);
+
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  --animate-rise: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -400px 0;
+  }
+  to {
+    background-position: 400px 0;
   }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--cream);
+  color: var(--body);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Warm gradient wash behind the page. */
+.page-aura {
+  background:
+    radial-gradient(
+      55rem 30rem at 85% -10%,
+      color-mix(in oklab, var(--berry) 14%, transparent),
+      transparent 60%
+    ),
+    radial-gradient(
+      45rem 28rem at -10% 0%,
+      color-mix(in oklab, var(--amber) 12%, transparent),
+      transparent 55%
+    );
+}
+
+::selection {
+  background: color-mix(in oklab, var(--berry) 22%, transparent);
+  color: var(--ink);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--plum);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Thin, warm scrollbar. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+.font-serif {
+  font-family: var(--font-serif), Georgia, serif;
 }

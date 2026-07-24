@@ -1,0 +1,136 @@
+// Lean In Jobs — data model
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums keep the taxonomy consistent across the API, filters, and seed data.
+// ---------------------------------------------------------------------------
+
+enum JobFunction {
+  PRODUCT
+  ENGINEERING
+  DESIGN
+  DATA
+  MARKETING
+  OPERATIONS
+  SALES
+  PEOPLE
+  FINANCE
+}
+
+enum JobLevel {
+  ENTRY
+  MID
+  SENIOR
+  LEAD
+  DIRECTOR
+  VP
+  EXECUTIVE
+}
+
+enum WorkArrangement {
+  REMOTE
+  HYBRID
+  ONSITE
+}
+
+enum ApplicationStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  INTERVIEW
+  CLOSED
+}
+
+// ---------------------------------------------------------------------------
+// Core catalog
+// ---------------------------------------------------------------------------
+
+model Company {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  logoEmoji          String
+  brandColor         String // hex used for the avatar background
+  industry           String
+  tagline            String
+  about              String
+  hqLocation         String
+  employeeCount      String // e.g. "1,000–5,000"
+  womenLeadershipPct Int // mission-relevant signal shown on the company chip
+  website            String
+  createdAt          DateTime @default(now())
+
+  jobs Job[]
+}
+
+model Job {
+  id               String          @id @default(cuid())
+  slug             String          @unique
+  title            String
+  company          Company         @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  companyId        String
+  function         JobFunction
+  level            JobLevel
+  arrangement      WorkArrangement
+  locationCity     String
+  salaryMin        Int
+  salaryMax        Int
+  currency         String          @default("USD")
+  summary          String // one-liner shown on cards
+  description      String // longer intro paragraph
+  responsibilities String[]
+  qualifications   String[]
+  benefits         String[]
+  tags             String[]
+  featured         Boolean         @default(false)
+  postedAt         DateTime        @default(now())
+
+  applications Application[]
+  savedBy      SavedJob[]
+
+  @@index([function])
+  @@index([level])
+  @@index([arrangement])
+  @@index([postedAt])
+}
+
+// ---------------------------------------------------------------------------
+// Per-visitor state. A lightweight session cookie (not full auth) identifies
+// a visitor, so saves and applications persist and belong to "you".
+// ---------------------------------------------------------------------------
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId     String
+  sessionId String
+  createdAt DateTime @default(now())
+
+  @@unique([sessionId, jobId])
+  @@index([sessionId])
+}
+
+model Application {
+  id          String            @id @default(cuid())
+  job         Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  jobId       String
+  sessionId   String
+  fullName    String
+  email       String
+  linkedinUrl String?
+  resumeUrl   String?
+  coverNote   String
+  status      ApplicationStatus @default(SUBMITTED)
+  createdAt   DateTime          @default(now())
+
+  @@index([sessionId])
+  @@index([jobId])
+}
